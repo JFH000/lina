@@ -1,7 +1,7 @@
 <template>
-  <WelcomeScreen @abrir="() => console.log('abrir!')" />
+  <LetterReveal image-url="/foto.png" />
 </template>
 
 <script setup>
-import WelcomeScreen from './components/WelcomeScreen.vue'
+import LetterReveal from './components/LetterReveal.vue'
 </script>
