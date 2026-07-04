@@ -1,6 +1,11 @@
 <template>
   <div style="padding: 24px">
-    <p>Hola</p>
-    <p class="script">Prueba script</p>
+    <p>{{ welcomeMessage }}</p>
+    <p>{{ festiveMessage }}</p>
+    <pre>{{ letterText }}</pre>
   </div>
 </template>
+
+<script setup>
+import { welcomeMessage, festiveMessage, letterText } from './content.js'
+</script>
