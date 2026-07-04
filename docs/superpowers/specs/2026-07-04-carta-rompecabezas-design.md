@@ -43,7 +43,7 @@ public/
 - **`PuzzleBoard.vue`**: genera las 9 piezas (fila/columna 0-2), las baraja en posiciones iniciales aleatorias distintas a la correcta, dibuja las 9 casillas del tablero, muestra la miniatura de referencia, escucha cuándo cada pieza se coloca y verifica si las 9 están correctas. Emite `completado` cuando así es.
 - **`PuzzlePiece.vue`**: recibe su fila/columna objetivo y su posición inicial. Recorta su porción de `foto.png` vía CSS (ver "Mecánica del rompecabezas"). Maneja su propio arrastre con Pointer Events y avisa a `PuzzleBoard` su posición al soltar.
 - **`LetterReveal.vue`**: muestra la foto completa + mensaje festivo, dispara el `<audio>` de la canción, y tras un timeout corto hace la transición de fundido hacia el texto de `content.js` (la carta), aplicando la tipografía especial.
-- **`content.js`**: un solo archivo con los textos editables — mensaje de bienvenida, mensaje festivo de la revelación, y el texto de la carta (leído de `carta.txt` o pegado directo como string). Así el usuario puede editar el contenido sin tocar la lógica de los componentes.
+- **`content.js`**: un solo archivo con los textos editables — mensaje de bienvenida y mensaje festivo de la revelación. El texto de la carta se importa directamente desde `carta.txt` usando el sufijo `?raw` de Vite (`import carta from '../carta.txt?raw'`), que lo trae como string en tiempo de build. Así el usuario edita únicamente `carta.txt` para cambiar el contenido de la carta, sin tocar código.
 
 ## Mecánica del rompecabezas
 
