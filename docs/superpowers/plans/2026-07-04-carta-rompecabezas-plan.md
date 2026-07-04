@@ -1057,3 +1057,142 @@ Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
 EOF
 )"
 ```
+
+---
+
+## Task 10: Pantalla de bloqueo por horario (añadida post-implementación, a pedido del usuario)
+
+**Contexto:** el usuario pidió, tras completar las Tareas 1-9, que la página no pueda usarse antes de las 6:00 PM del día de hoy (2026-07-04, hora local del dispositivo de quien la abre). Después de esa hora, debe funcionar siempre con normalidad, sin ninguna restricción — no se necesita persistencia (localStorage, cookies, etc.), ya que una simple comparación contra una marca de tiempo fija es cierta para siempre una vez que esa hora ya pasó.
+
+Si alguien tiene la pestaña abierta esperando antes de las 6:00 PM, la pantalla debe desbloquearse sola en cuanto llegue la hora, sin necesidad de recargar (confirmado con el usuario).
+
+**Files:**
+- Modify: `src/content.js` (agregar la constante `unlockAt`)
+- Create: `src/components/TimeLock.vue`
+- Modify: `src/App.vue` (agregar la etapa `'bloqueado'` como estado inicial condicional)
+
+**Interfaces:**
+- Consumes: `unlockAt` (Number, timestamp en ms) de `src/content.js`.
+- Emits (`TimeLock.vue`): `desbloqueado` (sin payload).
+- Produces: pantalla de bloqueo que precede a todo el flujo existente.
+
+- [ ] **Step 1: Agregar `unlockAt` a `src/content.js`**
+
+Agregar esta línea (sin quitar nada existente):
+
+```js
+export const unlockAt = new Date(2026, 6, 4, 18, 0, 0).getTime()
+```
+
+(Nota: mes `6` = julio, ya que `Date` usa meses de 0 a 11. Esto interpreta "6:00 PM" en la zona horaria local del dispositivo de quien abre el link.)
+
+- [ ] **Step 2: Crear `src/components/TimeLock.vue`**
+
+```vue
+<template>
+  <div class="time-lock">
+    <p class="lock-message script">Tu regalo se abrirá a las 6:00 PM de hoy...</p>
+    <p class="lock-submessage">Vuelve un poco más tarde 💕</p>
+  </div>
+</template>
+
+<script setup>
+import { onMounted, onBeforeUnmount } from 'vue'
+import { unlockAt } from '../content.js'
+
+const emit = defineEmits(['desbloqueado'])
+
+let intervalId = null
+
+function checkUnlock() {
+  if (Date.now() >= unlockAt) {
+    if (intervalId) clearInterval(intervalId)
+    emit('desbloqueado')
+  }
+}
+
+onMounted(() => {
+  checkUnlock()
+  intervalId = setInterval(checkUnlock, 1000)
+})
+
+onBeforeUnmount(() => {
+  if (intervalId) clearInterval(intervalId)
+})
+</script>
+
+<style scoped>
+.time-lock {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  gap: 16px;
+  padding: 24px;
+  text-align: center;
+}
+
+.lock-message {
+  font-size: 1.8rem;
+  color: var(--color-accent);
+  max-width: 320px;
+}
+
+.lock-submessage {
+  font-size: 1.1rem;
+  color: var(--color-text);
+}
+</style>
+```
+
+- [ ] **Step 3: Modificar `src/App.vue` para agregar la etapa de bloqueo como estado inicial condicional**
+
+```vue
+<template>
+  <Transition name="fade" mode="out-in">
+    <TimeLock v-if="etapa === 'bloqueado'" key="bloqueado" @desbloqueado="etapa = 'bienvenida'" />
+    <WelcomeScreen v-else-if="etapa === 'bienvenida'" key="bienvenida" @abrir="etapa = 'puzzle'" />
+    <PuzzleBoard
+      v-else-if="etapa === 'puzzle'"
+      key="puzzle"
+      image-url="/foto.png"
+      @completado="etapa = 'carta'"
+    />
+    <LetterReveal v-else key="carta" image-url="/foto.png" />
+  </Transition>
+</template>
+
+<script setup>
+import { ref } from 'vue'
+import { unlockAt } from './content.js'
+import TimeLock from './components/TimeLock.vue'
+import WelcomeScreen from './components/WelcomeScreen.vue'
+import PuzzleBoard from './components/PuzzleBoard.vue'
+import LetterReveal from './components/LetterReveal.vue'
+
+const etapa = ref(Date.now() >= unlockAt ? 'bienvenida' : 'bloqueado')
+</script>
+```
+
+Nota: la etapa inicial se calcula una sola vez al cargar el componente — si ya pasaron las 6:00 PM, arranca directo en `'bienvenida'` sin mostrar nunca la pantalla de bloqueo (ni un parpadeo).
+
+- [ ] **Step 4: Verificación (ADAPTED — ver nota del controlador sobre Playwright con reloj simulado)**
+
+Esta verificación requiere simular distintos momentos en el tiempo (antes y después de las 6:00 PM), algo que no se puede hacer con una simple build. El controlador realizará esta verificación con Playwright y su API de reloj simulado (`page.clock`), sin necesidad de esperar a que sea la hora real. Como implementador, haz lo siguiente:
+
+1. Run `npm run build` — debe compilar sin errores.
+2. Confirma por lectura estática que `App.vue` calcula `etapa` inicial usando `unlockAt` correctamente y que `TimeLock.vue` limpia su `setInterval` en `onBeforeUnmount` (evita fugas de memoria).
+3. Indica explícitamente en tu reporte: "La verificación de los tres escenarios de horario (antes de las 6pm, justo al llegar la hora con auto-desbloqueo, y después de las 6pm) la hará el controlador con un reloj simulado en Playwright."
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add src/content.js src/components/TimeLock.vue src/App.vue
+git commit -m "$(cat <<'EOF'
+Add time-locked entry screen (unlocks automatically at 6pm today)
+
+Co-Authored-By: Claude Sonnet 5 <noreply@anthropic.com>
+EOF
+)"
+```
