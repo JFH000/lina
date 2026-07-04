@@ -1,7 +1,7 @@
 <template>
-  <PuzzleBoard image-url="/foto.png" @completado="() => console.log('completado!')" />
+  <WelcomeScreen @abrir="() => console.log('abrir!')" />
 </template>
 
 <script setup>
-import PuzzleBoard from './components/PuzzleBoard.vue'
+import WelcomeScreen from './components/WelcomeScreen.vue'
 </script>
