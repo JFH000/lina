@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/cupons", "destination": "/cupons.html" },
+    { "source": "/admin", "destination": "/admin.html" }
+  ]
+}

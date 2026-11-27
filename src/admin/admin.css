@@ -1,0 +1,277 @@
+/* Estilos compartidos del panel de cupones (solo se cargan en /admin). */
+:root {
+  --papel: #fffaf6;
+  --vino: #a8445f;
+  --vino-oscuro: #8e3650;
+  --suave: #8a6b6b;
+  --linea: #f0d6dc;
+  --rosa-claro: #fde8ec;
+  --peligro: #b3261e;
+}
+
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+
+.admin-body {
+  min-height: 100vh;
+  min-height: 100svh;
+  font-size: 1.15rem;
+  line-height: 1.45;
+}
+
+/* ---------- Botones ---------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 20px;
+  border: 1.5px solid transparent;
+  border-radius: 999px;
+  font-family: inherit;
+  font-size: 1.08rem;
+  font-weight: 600;
+  line-height: 1;
+  text-decoration: none;
+  cursor: pointer;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.btn:focus-visible,
+.campo input:focus-visible,
+.campo textarea:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.btn-primario {
+  background: var(--vino);
+  color: #fff;
+}
+
+.btn-primario:hover:not(:disabled) {
+  background: var(--vino-oscuro);
+}
+
+.btn-secundario {
+  background: #fff;
+  border-color: var(--linea);
+  color: var(--color-text);
+}
+
+.btn-secundario:hover:not(:disabled) {
+  border-color: var(--color-primary-dark);
+}
+
+.btn-texto {
+  background: transparent;
+  color: var(--vino);
+  padding: 0 12px;
+}
+
+.btn-texto:hover:not(:disabled) {
+  background: var(--rosa-claro);
+}
+
+.btn-peligro {
+  background: var(--peligro);
+  color: #fff;
+}
+
+.btn-icono {
+  width: 44px;
+  padding: 0;
+  font-size: 1.6rem;
+  font-weight: 400;
+}
+
+/* ---------- Campos ---------- */
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.campo-etiqueta {
+  font-weight: 600;
+  font-size: 1.1rem;
+}
+
+.campo-ayuda {
+  margin: 0;
+  font-size: 1.02rem;
+  color: var(--suave);
+}
+
+.campo input,
+.campo textarea {
+  width: 100%;
+  font-family: inherit;
+  font-size: 1.15rem;
+  color: var(--color-text);
+  background: #fff;
+  border: 1.5px solid var(--linea);
+  border-radius: 12px;
+  padding: 11px 14px;
+}
+
+.campo textarea {
+  resize: vertical;
+  min-height: 130px;
+  line-height: 1.5;
+}
+
+.campo input:focus,
+.campo textarea:focus {
+  border-color: var(--vino);
+}
+
+/* ---------- Mensajes ---------- */
+
+.mensaje-error {
+  margin: 0;
+  padding: 12px 16px;
+  border-radius: 12px;
+  background: #fdecea;
+  color: var(--peligro);
+  font-size: 1.05rem;
+}
+
+/* ---------- Diálogos ---------- */
+
+.dialogo {
+  width: min(640px, calc(100% - 32px));
+  max-width: none;
+  max-height: calc(100dvh - 48px);
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: var(--papel);
+  color: var(--color-text);
+  box-shadow: 0 30px 60px rgba(90, 40, 55, 0.25);
+  overflow: hidden;
+}
+
+.dialogo[open] {
+  display: flex;
+  flex-direction: column;
+}
+
+.dialogo::backdrop {
+  background: rgba(90, 61, 61, 0.38);
+  backdrop-filter: blur(3px);
+}
+
+.dialogo-cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 14px 10px 26px;
+}
+
+.dialogo-titulo {
+  margin: 0;
+  font-family: 'Dancing Script', cursive;
+  font-size: 2rem;
+  font-weight: 600;
+  color: var(--color-accent);
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.dialogo-cuerpo {
+  flex: 1;
+  overflow-y: auto;
+  padding: 6px 26px 24px;
+}
+
+.dialogo-pie {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid var(--linea);
+  background: var(--papel);
+}
+
+@media (max-width: 640px) {
+  .dialogo {
+    width: 100%;
+    height: 100dvh;
+    max-height: 100dvh;
+    margin: 0;
+    border-radius: 0;
+  }
+
+  .dialogo-cabecera {
+    padding: max(12px, env(safe-area-inset-top)) 10px 8px 20px;
+  }
+
+  .dialogo-cuerpo {
+    padding: 6px 20px 24px;
+  }
+
+  .dialogo-pie {
+    padding: 12px 16px max(12px, env(safe-area-inset-bottom));
+  }
+
+  .dialogo-pie .btn {
+    flex: 1;
+  }
+}
+
+/* ---------- Selector Disponible / Usado ---------- */
+
+.segmentos {
+  display: inline-flex;
+  align-self: flex-start;
+  padding: 3px;
+  border-radius: 999px;
+  background: var(--rosa-claro);
+}
+
+.segmento {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font-family: inherit;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--suave);
+  cursor: pointer;
+}
+
+.segmento[aria-pressed='true'] {
+  background: #fff;
+  color: var(--vino);
+  box-shadow: 0 1px 4px rgba(150, 60, 85, 0.18);
+}
+
+.segmento.usado[aria-pressed='true'] {
+  color: var(--color-text);
+}
+
+.segmento:focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 1px;
+}
+
+.segmento:disabled {
+  cursor: progress;
+}
