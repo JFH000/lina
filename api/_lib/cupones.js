@@ -22,6 +22,11 @@ export function validarCampos(entrada) {
   const descripcion = typeof entrada.descripcion === 'string' ? entrada.descripcion.trim() : ''
   if (descripcion.length > 2000) throw new HttpError(400, 'La descripción puede tener como máximo 2000 caracteres')
 
+  // Mensaje al final del cupón. Si nunca se ha definido (undefined) el cupón muestra el texto
+  // por defecto; una cadena vacía significa "no mostrar nada".
+  const nota = typeof entrada.nota === 'string' ? entrada.nota.trim() : undefined
+  if (nota && nota.length > 200) throw new HttpError(400, 'El mensaje final puede tener como máximo 200 caracteres')
+
   const fotos = entrada.fotos ?? []
   if (!Array.isArray(fotos) || !fotos.every(esUrlDeFoto)) throw new HttpError(400, 'Alguna foto no es válida')
   if (fotos.length > MAX_FOTOS) throw new HttpError(400, `Un cupón puede tener como máximo ${MAX_FOTOS} fotos`)
@@ -29,11 +34,11 @@ export function validarCampos(entrada) {
   const estado = entrada.estado ?? 'disponible'
   if (!ESTADOS.includes(estado)) throw new HttpError(400, 'El estado debe ser "disponible" o "usado"')
 
-  return { titulo, descripcion, fotos: [...new Set(fotos)], estado }
+  return { titulo, descripcion, nota, fotos: [...new Set(fotos)], estado }
 }
 
 // Lo que ve cualquier persona que abre el cupón.
 export function vistaPublica(cupon) {
-  const { id, titulo, descripcion, fotos, estado, usadoEn } = cupon
-  return { id, titulo, descripcion, fotos, estado, usadoEn }
+  const { id, titulo, descripcion, nota, fotos, estado, usadoEn } = cupon
+  return { id, titulo, descripcion, nota, fotos, estado, usadoEn }
 }

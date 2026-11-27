@@ -30,6 +30,14 @@
           ></textarea>
         </label>
 
+        <label class="campo">
+          <span class="campo-etiqueta">Mensaje al final</span>
+          <span class="campo-ayuda">
+            Aparece debajo de la descripción mientras el cupón está disponible. Déjalo vacío para no mostrar nada.
+          </span>
+          <input v-model="nota" type="text" maxlength="200" :placeholder="NOTA_POR_DEFECTO" />
+        </label>
+
         <fieldset class="campo fotos-campo">
           <legend class="campo-etiqueta">Fotos</legend>
           <p class="campo-ayuda">
@@ -106,6 +114,7 @@ import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
 import SelectorEstado from './SelectorEstado.vue'
 import { api } from './api.js'
 import { prepararFoto } from './imagen.js'
+import { NOTA_POR_DEFECTO } from '../cupons/textos.js'
 
 const MAX_FOTOS = 12
 
@@ -119,6 +128,7 @@ const campoTitulo = ref(null)
 
 const titulo = ref(props.cupon?.titulo ?? '')
 const descripcion = ref(props.cupon?.descripcion ?? '')
+const nota = ref(props.cupon ? (props.cupon.nota ?? NOTA_POR_DEFECTO) : NOTA_POR_DEFECTO)
 const estado = ref(props.cupon?.estado ?? 'disponible')
 // Cada foto: { clave, vista, url? (ya subida), archivo? (pendiente de subir) }
 let contador = 0
@@ -189,6 +199,7 @@ async function guardar() {
     const datos = {
       titulo: titulo.value,
       descripcion: descripcion.value,
+      nota: nota.value,
       fotos: fotos.value.map((f) => f.url),
       estado: estado.value,
     }

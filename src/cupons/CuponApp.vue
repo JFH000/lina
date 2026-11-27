@@ -11,7 +11,7 @@
         <div class="ticket-texto">
           <h1 class="titulo script">{{ cupon.titulo }}</h1>
           <p v-if="cupon.descripcion" class="descripcion">{{ cupon.descripcion }}</p>
-          <p v-if="!usado" class="estado">Listo para canjear cuando quieras</p>
+          <p v-if="!usado && nota" class="estado">{{ nota }}</p>
           <p v-else class="sello">
             <span class="sello-texto" aria-hidden="true">Canjeado</span>
             <span v-if="fechaCorta" class="sello-fecha" aria-hidden="true">{{ fechaCorta }}</span>
@@ -33,11 +33,13 @@
 <script setup>
 import { computed, onMounted, ref } from 'vue'
 import FotoCarrusel from './FotoCarrusel.vue'
+import { NOTA_POR_DEFECTO } from './textos.js'
 
 const estado = ref('cargando') // cargando | listo | no-existe | error
 const cupon = ref(null)
 
 const usado = computed(() => cupon.value?.estado === 'usado')
+const nota = computed(() => cupon.value?.nota ?? NOTA_POR_DEFECTO)
 
 const fecha = (opciones) =>
   cupon.value?.usadoEn ? new Date(cupon.value.usadoEn).toLocaleDateString('es', opciones) : ''
@@ -170,6 +172,8 @@ onMounted(cargar)
 
 .estado {
   margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
   font-size: 1.12rem;
   font-style: italic;
   color: var(--suave);
