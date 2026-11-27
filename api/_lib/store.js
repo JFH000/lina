@@ -34,7 +34,9 @@ function usarRedis() {
 }
 
 function usarBlob() {
-  if (process.env.BLOB_READ_WRITE_TOKEN) return true
+  // Los almacenamientos Blob nuevos se conectan con BLOB_STORE_ID (+ token OIDC que Vercel
+  // inyecta en cada petición); los antiguos, con BLOB_READ_WRITE_TOKEN. El SDK acepta ambos.
+  if (process.env.BLOB_READ_WRITE_TOKEN || process.env.BLOB_STORE_ID) return true
   if (enVercel()) {
     throw new HttpError(500, 'Falta conectar un almacenamiento Vercel Blob al proyecto en Vercel')
   }
